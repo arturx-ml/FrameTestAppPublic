@@ -1,14 +1,20 @@
 package net.arturxdroid.frametestapp.ui.components
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -27,21 +33,51 @@ import net.arturxdroid.frametestapp.data.MediaType
 @Composable
 fun MediaCard(
     mediaContent: MediaContent,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
+    var isFocused by remember { mutableStateOf(false) }
+    
+    val scale by animateFloatAsState(
+        targetValue = if (isFocused) 1.1f else 1.0f,
+        animationSpec = tween(durationMillis = 200),
+        label = "scale"
+    )
+    
+    val borderColor = if (isFocused) {
+        when (mediaContent.type) {
+            is MediaType.Movie -> MaterialTheme.colorScheme.error
+            is MediaType.Cartoon -> MaterialTheme.colorScheme.tertiary
+            is MediaType.Documentary -> MaterialTheme.colorScheme.primary
+        }
+    } else {
+        Color.Transparent
+    }
+    
     Card(
         modifier = modifier
             .width(160.dp)
-            .height(240.dp),
+            .height(240.dp)
+            .scale(scale)
+            .border(
+                width = if (isFocused) 3.dp else 0.dp,
+                color = borderColor,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .focusable()
+            .onFocusChanged { focusState ->
+                isFocused = focusState.isFocused
+            },
         shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = 6.dp,
-            pressedElevation = 8.dp,
+            defaultElevation = if (isFocused) 8.dp else 6.dp,
+            pressedElevation = 10.dp,
             hoveredElevation = 8.dp
         ),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
-        )
+        ),
+        onClick = onClick
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             AsyncImage(
