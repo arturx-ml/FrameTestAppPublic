@@ -10,11 +10,15 @@ import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaRepository
 import net.arturxdroid.frametestapp.ui.screens.DetailScreen
 import net.arturxdroid.frametestapp.ui.screens.HomeScreen
+import net.arturxdroid.frametestapp.ui.screens.PlayerScreen
 
 sealed class Screen(val route: String) {
     object Home : Screen("home")
     object Detail : Screen("detail/{mediaId}") {
         fun createRoute(mediaId: Int) = "detail/$mediaId"
+    }
+    object Player : Screen("player/{mediaId}") {
+        fun createRoute(mediaId: Int) = "player/$mediaId"
     }
 }
 
@@ -49,7 +53,21 @@ fun AppNavigation(
                         navController.popBackStack()
                     },
                     onWatchClick = {
-                        // TODO: Navigate to player screen
+                        navController.navigate(Screen.Player.createRoute(mediaContent.id))
+                    }
+                )
+            }
+        }
+        
+        composable(Screen.Player.route) { backStackEntry ->
+            val mediaId = backStackEntry.arguments?.getString("mediaId")?.toIntOrNull()
+            val mediaContent = mediaId?.let { repository.getMediaById(it) }
+            
+            if (mediaContent != null) {
+                PlayerScreen(
+                    mediaContent = mediaContent,
+                    onBackClick = {
+                        navController.popBackStack()
                     }
                 )
             }
