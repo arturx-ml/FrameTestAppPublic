@@ -120,4 +120,25 @@ class MediaRepository {
             "Семейные фильмы"
         )
     }
+    
+    fun getMediaById(id: Int): MediaContent? {
+        val allMovies = movies + cartoons + documentaries
+        val movieData = allMovies.getOrNull((id - 1) % allMovies.size) ?: return null
+        
+        val type = when {
+            movieData in movies -> MediaType.Movie
+            movieData in cartoons -> MediaType.Cartoon
+            else -> MediaType.Documentary
+        }
+        
+        return MediaContent(
+            id = id,
+            title = movieData.title,
+            description = movieData.description,
+            imageUrl = movieData.imageUrl,
+            type = type,
+            year = movieData.year,
+            rating = movieData.rating
+        )
+    }
 }

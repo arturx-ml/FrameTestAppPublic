@@ -1,0 +1,58 @@
+package net.arturxdroid.frametestapp.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import net.arturxdroid.frametestapp.data.MediaContent
+import net.arturxdroid.frametestapp.data.MediaRepository
+import net.arturxdroid.frametestapp.ui.screens.DetailScreen
+import net.arturxdroid.frametestapp.ui.screens.HomeScreen
+
+sealed class Screen(val route: String) {
+    object Home : Screen("home")
+    object Detail : Screen("detail/{mediaId}") {
+        fun createRoute(mediaId: Int) = "detail/$mediaId"
+    }
+}
+
+@Composable
+fun AppNavigation(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController()
+) {
+    val repository = MediaRepository()
+    
+    NavHost(
+        navController = navController,
+        startDestination = Screen.Home.route,
+        modifier = modifier
+    ) {
+        composable(Screen.Home.route) {
+            HomeScreen(
+                onMediaClick = { mediaContent ->
+                    navController.navigate(Screen.Detail.createRoute(mediaContent.id))
+                }
+            )
+        }
+        
+        composable(Screen.Detail.route) { backStackEntry ->
+            val mediaId = backStackEntry.arguments?.getString("mediaId")?.toIntOrNull()
+            val mediaContent = mediaId?.let { repository.getMediaById(it) }
+            
+            if (mediaContent != null) {
+                DetailScreen(
+                    mediaContent = mediaContent,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onWatchClick = {
+                        // TODO: Navigate to player screen
+                    }
+                )
+            }
+        }
+    }
+}

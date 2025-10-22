@@ -25,7 +25,8 @@ import net.arturxdroid.frametestapp.ui.components.MediaCard
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onMediaClick: (MediaContent) -> Unit = {}
 ) {
     val repository = remember { MediaRepository() }
     val listTitles = remember { repository.getListTitles() }
@@ -67,7 +68,8 @@ fun HomeScreen(
                             listsContent[index] = currentList + additionalItems
                             expandedLists[index] = true
                         }
-                    }
+                    },
+                    onMediaClick = onMediaClick
                 )
             }
         }
@@ -116,6 +118,7 @@ private fun MediaListSection(
     mediaList: List<MediaContent>,
     isExpanded: Boolean,
     onShowMore: () -> Unit,
+    onMediaClick: (MediaContent) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -149,7 +152,10 @@ private fun MediaListSection(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(mediaList) { mediaContent ->
-                MediaCard(mediaContent = mediaContent)
+                MediaCard(
+                    mediaContent = mediaContent,
+                    onClick = { onMediaClick(mediaContent) }
+                )
             }
 
             // Show More card (only if not expanded and we have exactly 20 items)
