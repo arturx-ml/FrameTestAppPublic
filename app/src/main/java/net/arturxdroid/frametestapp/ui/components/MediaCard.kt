@@ -21,13 +21,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import net.arturxdroid.frametestapp.R
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaType
+import net.arturxdroid.frametestapp.utils.getDisplayName
 
 @SuppressLint("DefaultLocale")
 @Composable
@@ -122,7 +125,7 @@ fun MediaCard(
                 shadowElevation = 2.dp
             ) {
                 Text(
-                    text = mediaContent.type.shortName,
+                    text = mediaContent.type.getDisplayName(),
                     color = when (mediaContent.type) {
                         is MediaType.Movie -> MaterialTheme.colorScheme.onError
                         is MediaType.Cartoon -> MaterialTheme.colorScheme.onTertiary
@@ -148,7 +151,7 @@ fun MediaCard(
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Text(
-                        text = "★",
+                        text = stringResource(R.string.star_rating),
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 10.sp
                     )

@@ -21,15 +21,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import net.arturxdroid.frametestapp.R
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaType
 import net.arturxdroid.frametestapp.ui.viewmodel.DetailViewModel
+import net.arturxdroid.frametestapp.utils.getDisplayName
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,7 +95,7 @@ fun DetailScreen(
                 IconButton(onClick = onBackClick) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Назад",
+                        contentDescription = stringResource(R.string.back),
                         tint = Color.White
                     )
                 }
@@ -158,7 +161,7 @@ fun DetailScreen(
                     }
                 ) {
                     Text(
-                        text = mediaContent.type.displayName,
+                        text = mediaContent.type.getDisplayName(),
                         color = when (mediaContent.type) {
                             is MediaType.Movie -> MaterialTheme.colorScheme.onError
                             is MediaType.Cartoon -> MaterialTheme.colorScheme.onTertiary
@@ -182,7 +185,7 @@ fun DetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "★",
+                        text = stringResource(R.string.star_rating),
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 16.sp
                     )
@@ -234,7 +237,7 @@ fun DetailScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Смотреть",
+                        text = stringResource(R.string.watch),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -268,7 +271,7 @@ fun DetailScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (mediaContent.isFavorite) "В избранном" else "В избранное",
+                        text = if (mediaContent.isFavorite) stringResource(R.string.in_favorites) else stringResource(R.string.add_to_favorites),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )

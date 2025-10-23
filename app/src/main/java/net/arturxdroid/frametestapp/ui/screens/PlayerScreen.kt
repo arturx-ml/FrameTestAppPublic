@@ -31,12 +31,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import kotlinx.coroutines.delay
+import net.arturxdroid.frametestapp.R
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaType
+import net.arturxdroid.frametestapp.utils.getDisplayName
 
 // Custom pause icon
 @Composable
@@ -260,7 +263,7 @@ fun PlayerScreen(
                 } else {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Воспроизвести",
+                        contentDescription = stringResource(R.string.play),
                         tint = Color.White,
                         modifier = Modifier.size(40.dp)
                     )
@@ -294,7 +297,7 @@ fun PlayerScreen(
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Назад",
+                            contentDescription = stringResource(R.string.back),
                             tint = Color.White,
                             modifier = Modifier.size(24.dp)
                         )
@@ -312,7 +315,7 @@ fun PlayerScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${mediaContent.type.displayName} • ${mediaContent.year}",
+                            text = "${mediaContent.type.getDisplayName()} • ${mediaContent.year}",
                             color = Color.White.copy(alpha = 0.8f),
                             fontSize = 14.sp
                         )
@@ -323,7 +326,7 @@ fun PlayerScreen(
                     IconButton(onClick = { /* Volume control */ }) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Настройки",
+                            contentDescription = stringResource(R.string.settings),
                             tint = Color.White,
                             modifier = Modifier.size(24.dp)
                         )
@@ -373,7 +376,7 @@ fun PlayerScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowLeft,
-                            contentDescription = "Назад на 10 секунд",
+                            contentDescription = stringResource(R.string.rewind_10_seconds),
                             tint = Color.White,
                             modifier = Modifier.size(32.dp)
                         )
@@ -401,7 +404,7 @@ fun PlayerScreen(
                         } else {
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
-                                contentDescription = "Воспроизвести",
+                                contentDescription = stringResource(R.string.play),
                                 tint = Color.White,
                                 modifier = Modifier.size(32.dp)
                             )
@@ -417,7 +420,7 @@ fun PlayerScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.KeyboardArrowRight,
-                            contentDescription = "Вперед на 10 секунд",
+                            contentDescription = stringResource(R.string.forward_10_seconds),
                             tint = Color.White,
                             modifier = Modifier.size(32.dp)
                         )

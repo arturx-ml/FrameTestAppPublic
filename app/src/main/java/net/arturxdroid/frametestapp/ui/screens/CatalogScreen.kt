@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,10 +23,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
+import net.arturxdroid.frametestapp.R
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaType
 import net.arturxdroid.frametestapp.ui.components.MediaCard
 import net.arturxdroid.frametestapp.ui.viewmodel.CatalogViewModel
+import net.arturxdroid.frametestapp.utils.getDisplayName
+import net.arturxdroid.frametestapp.utils.getElementCountString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +69,7 @@ fun CatalogScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Назад",
+                            contentDescription = stringResource(R.string.back),
                             tint = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.size(24.dp)
                         )
@@ -74,7 +78,7 @@ fun CatalogScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     
                     Text(
-                        text = "Каталог",
+                        text = stringResource(R.string.catalog),
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -94,7 +98,7 @@ fun CatalogScreen(
                             label = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = uiState.selectedType?.displayName ?: "Тип контента",
+                                        text = uiState.selectedType?.getDisplayName() ?: stringResource(R.string.content_type),
                                         fontSize = 12.sp
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -128,7 +132,7 @@ fun CatalogScreen(
                         ) {
                             MediaType.values().forEach { type ->
                                 DropdownMenuItem(
-                                    text = { Text(type.displayName) },
+                                    text = { Text(type.getDisplayName()) },
                                     onClick = {
                                         viewModel.setTypeFilter(type)
                                         showTypeDropdown = false
@@ -144,7 +148,7 @@ fun CatalogScreen(
                             label = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = uiState.selectedYear?.toString() ?: "Год выпуска",
+                                        text = uiState.selectedYear?.toString() ?: stringResource(R.string.release_year),
                                         fontSize = 12.sp
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -164,7 +168,7 @@ fun CatalogScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Clear,
-                                            contentDescription = "Очистить",
+                                            contentDescription = stringResource(R.string.clear),
                                             modifier = Modifier.size(12.dp)
                                         )
                                     }
@@ -201,7 +205,7 @@ fun CatalogScreen(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "Избранное",
+                                    text = stringResource(R.string.favorites),
                                     fontSize = 12.sp,
                                     overflow = TextOverflow.Ellipsis,
                                     maxLines = 1
@@ -216,13 +220,7 @@ fun CatalogScreen(
                 
                 // Results count
                 Text(
-                    text = "Найдено: ${uiState.filteredContent.size} ${
-                        when {
-                            uiState.filteredContent.size % 10 == 1 && uiState.filteredContent.size % 100 != 11 -> "элемент"
-                            uiState.filteredContent.size % 10 in 2..4 && uiState.filteredContent.size % 100 !in 12..14 -> "элемента"
-                            else -> "элементов"
-                        }
-                    }",
+                    text = getElementCountString(uiState.filteredContent.size),
                     fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -238,14 +236,14 @@ fun CatalogScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Контент не найден",
+                        text = stringResource(R.string.no_content_found),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Попробуйте изменить фильтры",
+                        text = stringResource(R.string.try_change_filters),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

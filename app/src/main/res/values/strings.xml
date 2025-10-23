@@ -1,3 +1,51 @@
 <resources>
     <string name="app_name">FrameTestApp</string>
+    
+    <!-- Main Navigation -->
+    <string name="media_library">Медиатека</string>
+    <string name="catalog">Каталог</string>
+    <string name="subtitle">Откройте для себя новые фильмы и сериалы</string>
+    
+    <!-- Content Types -->
+    <string name="movie">Фильм</string>
+    <string name="cartoon">Мультфильм</string>
+    <string name="documentary">Документальный</string>
+    
+    <!-- Filters -->
+    <string name="content_type">Тип контента</string>
+    <string name="release_year">Год выпуска</string>
+    <string name="favorites">Избранное</string>
+    <string name="clear">Очистить</string>
+    
+    <!-- Search Results -->
+    <string name="found_count">Найдено: %1$d %2$s</string>
+    <string name="element_single">элемент</string>
+    <string name="element_few">элемента</string>
+    <string name="element_many">элементов</string>
+    
+    <!-- Empty State -->
+    <string name="no_content_found">Контент не найден</string>
+    <string name="try_change_filters">Попробуйте изменить фильтры</string>
+    
+    <!-- Actions -->
+    <string name="watch">Смотреть</string>
+    <string name="add_to_favorites">В избранное</string>
+    <string name="in_favorites">В избранном</string>
+    <string name="show_more">Показать еще</string>
+    <string name="additional_elements">+10 элементов</string>
+    
+    <!-- Content Descriptions -->
+    <string name="back">Назад</string>
+    <string name="play">Воспроизвести</string>
+    <string name="settings">Настройки</string>
+    <string name="rewind_10_seconds">Назад на 10 секунд</string>
+    <string name="forward_10_seconds">Вперед на 10 секунд</string>
+    
+    <!-- Rating -->
+    <string name="star_rating">★</string>
+    
+    <!-- Content Count -->
+    <string name="content_count_single">%1$d элемент</string>
+    <string name="content_count_few">%1$d элемента</string>
+    <string name="content_count_many">%1$d элементов</string>
 </resources>

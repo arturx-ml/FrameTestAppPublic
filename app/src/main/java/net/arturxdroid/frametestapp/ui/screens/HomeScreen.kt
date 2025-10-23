@@ -16,12 +16,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
+import net.arturxdroid.frametestapp.R
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaRepository
 import net.arturxdroid.frametestapp.ui.components.MediaCard
+import net.arturxdroid.frametestapp.utils.getContentCountString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,7 +98,7 @@ private fun HomeAppBar(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Медиатека",
+                        text = stringResource(R.string.media_library),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -106,7 +109,7 @@ private fun HomeAppBar(
                         onClick = onNavigateToCatalog
                     ) {
                         Text(
-                            text = "Каталог",
+                            text = stringResource(R.string.catalog),
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium
                         )
@@ -119,7 +122,7 @@ private fun HomeAppBar(
             
             // Subtitle
             Text(
-                text = "Откройте для себя новые фильмы и сериалы",
+                text = stringResource(R.string.subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -155,7 +158,7 @@ private fun MediaListSection(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "${mediaList.size} ${if (mediaList.size == 1) "элемент" else if (mediaList.size < 5) "элемента" else "элементов"}",
+                    text = getContentCountString(mediaList.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
@@ -232,7 +235,7 @@ private fun ShowMoreCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = "Показать еще",
+                            contentDescription = stringResource(R.string.show_more),
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(24.dp)
                         )
@@ -240,7 +243,7 @@ private fun ShowMoreCard(
                 }
                 
                 Text(
-                    text = "Показать еще",
+                    text = stringResource(R.string.show_more),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -251,7 +254,7 @@ private fun ShowMoreCard(
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                 ) {
                     Text(
-                        text = "+10 элементов",
+                        text = stringResource(R.string.additional_elements),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium,

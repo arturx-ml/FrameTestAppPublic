@@ -11,13 +11,10 @@ data class MediaContent(
     val isFavorite: Boolean = false
 )
 
-sealed class MediaType(
-    val displayName: String,
-    val shortName: String
-) {
-    object Movie : MediaType("Фильм", "Ф")
-    object Cartoon : MediaType("Мультфильм", "М") 
-    object Documentary : MediaType("Документальный", "Д")
+sealed class MediaType {
+    object Movie : MediaType()
+    object Cartoon : MediaType() 
+    object Documentary : MediaType()
     
     companion object {
         fun values(): List<MediaType> = listOf(Movie, Cartoon, Documentary)
