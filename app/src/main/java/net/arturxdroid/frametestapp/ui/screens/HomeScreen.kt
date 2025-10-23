@@ -15,11 +15,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import net.arturxdroid.frametestapp.data.FavoritesDataSource
+import org.koin.compose.koinInject
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaRepository
 import net.arturxdroid.frametestapp.ui.components.MediaCard
@@ -31,11 +30,7 @@ fun HomeScreen(
     onMediaClick: (MediaContent) -> Unit = {},
     onNavigateToCatalog: () -> Unit = {}
 ) {
-    val context = LocalContext.current
-    val repository = remember { 
-        val favoritesDataSource = FavoritesDataSource(context)
-        MediaRepository(favoritesDataSource)
-    }
+    val repository: MediaRepository = koinInject()
     val listTitles = remember { repository.getListTitles() }
     
     Log.d("HomeScreen", "Initializing HomeScreen with ${listTitles.size} lists")

@@ -8,6 +8,9 @@ import kotlin.random.Random
 
 class MediaRepository(private val favoritesDataSource: FavoritesDataSource) {
     
+    private var nextId = 1
+    private val generatedContent = mutableMapOf<Int, MediaContent>()
+    
     // Real movies with their corresponding poster URLs and descriptions
     private val movies = listOf(
         MovieData("Звездные войны: Новая надежда", "https://image.tmdb.org/t/p/w500/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg", 1977, 4.3f, "Эпическая космическая сага о борьбе Повстанцев против злой Галактической Империи"),
@@ -88,15 +91,17 @@ class MediaRepository(private val favoritesDataSource: FavoritesDataSource) {
     
     fun generateRandomContent(count: Int): List<MediaContent> {
         val allMovies = movies + cartoons + documentaries
-        return (1..count).map { id ->
-            val movieData = allMovies.random()
+        return (1..count).map { index ->
+            val id = nextId++
+            // Use deterministic selection based on ID to ensure consistency
+            val movieData = allMovies[(id - 1) % allMovies.size]
             val type = when {
                 movieData in movies -> MediaType.Movie
                 movieData in cartoons -> MediaType.Cartoon
                 else -> MediaType.Documentary
             }
             
-            MediaContent(
+            val content = MediaContent(
                 id = id,
                 title = movieData.title,
                 description = movieData.description,
@@ -106,6 +111,10 @@ class MediaRepository(private val favoritesDataSource: FavoritesDataSource) {
                 rating = movieData.rating,
                 isFavorite = false // Will be set by favorites flow
             )
+            
+            // Store the generated content for later retrieval
+            generatedContent[id] = content
+            content
         }
     }
     
@@ -127,6 +136,10 @@ class MediaRepository(private val favoritesDataSource: FavoritesDataSource) {
     }
     
     fun getMediaById(id: Int): MediaContent? {
+        // First try to get from generated content
+        generatedContent[id]?.let { return it }
+        
+        // Fallback to generating content if not found (for backwards compatibility)
         val allMovies = movies + cartoons + documentaries
         val movieData = allMovies.getOrNull((id - 1) % allMovies.size) ?: return null
         
@@ -136,7 +149,7 @@ class MediaRepository(private val favoritesDataSource: FavoritesDataSource) {
             else -> MediaType.Documentary
         }
         
-        return MediaContent(
+        val content = MediaContent(
             id = id,
             title = movieData.title,
             description = movieData.description,
@@ -146,6 +159,10 @@ class MediaRepository(private val favoritesDataSource: FavoritesDataSource) {
             rating = movieData.rating,
             isFavorite = false // Will be set by favorites flow
         )
+        
+        // Store for future retrieval
+        generatedContent[id] = content
+        return content
     }
     
     // Favorites management

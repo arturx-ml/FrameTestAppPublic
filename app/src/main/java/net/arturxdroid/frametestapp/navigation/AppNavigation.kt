@@ -2,12 +2,12 @@ package net.arturxdroid.frametestapp.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import net.arturxdroid.frametestapp.data.FavoritesDataSource
+import org.koin.android.ext.android.inject
+import org.koin.compose.koinInject
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaRepository
 import net.arturxdroid.frametestapp.ui.screens.CatalogScreen
@@ -31,9 +31,7 @@ fun AppNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
-    val context = LocalContext.current
-    val favoritesDataSource = FavoritesDataSource(context)
-    val repository = MediaRepository(favoritesDataSource)
+    val repository: MediaRepository = koinInject()
     
     NavHost(
         navController = navController,

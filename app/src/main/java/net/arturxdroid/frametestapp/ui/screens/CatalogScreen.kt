@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -16,19 +15,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaType
 import net.arturxdroid.frametestapp.ui.components.MediaCard
 import net.arturxdroid.frametestapp.ui.viewmodel.CatalogViewModel
-import net.arturxdroid.frametestapp.ui.viewmodel.ViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,10 +34,7 @@ fun CatalogScreen(
     onBackClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val viewModel: CatalogViewModel = viewModel(
-        factory = ViewModelFactory(context)
-    )
+    val viewModel: CatalogViewModel = koinViewModel()
     
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     
@@ -197,6 +191,7 @@ fun CatalogScreen(
                     // Favorites Filter
                     FilterChip(
                         onClick = { viewModel.setFavoritesFilter(!uiState.showFavoritesOnly) },
+                        modifier = Modifier.fillMaxWidth(),
                         label = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -207,7 +202,8 @@ fun CatalogScreen(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Избранное",
-                                    fontSize = 14.sp
+                                    fontSize = 12.sp,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         },

@@ -23,12 +23,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaType
 import net.arturxdroid.frametestapp.ui.viewmodel.DetailViewModel
-import net.arturxdroid.frametestapp.ui.viewmodel.ViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,8 +39,7 @@ fun DetailScreen(
     onWatchClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val viewModel = remember { ViewModelFactory(context).createDetailViewModel(mediaId) }
+    val viewModel: DetailViewModel = koinViewModel { parametersOf(mediaId) }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     
     val mediaContent = uiState.mediaContent
@@ -235,7 +235,7 @@ fun DetailScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Смотреть",
-                        fontSize = 16.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -269,7 +269,7 @@ fun DetailScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (mediaContent.isFavorite) "В избранном" else "В избранное",
-                        fontSize = 16.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
