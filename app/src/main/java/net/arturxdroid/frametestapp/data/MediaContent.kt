@@ -7,7 +7,8 @@ data class MediaContent(
     val imageUrl: String,
     val type: MediaType,
     val year: Int,
-    val rating: Float
+    val rating: Float,
+    val isFavorite: Boolean = false
 )
 
 sealed class MediaType(

@@ -99,7 +99,8 @@ class MediaRepository {
                 imageUrl = movieData.imageUrl,
                 type = type,
                 year = movieData.year,
-                rating = movieData.rating
+                rating = movieData.rating,
+                isFavorite = kotlin.random.Random.nextBoolean()
             )
         }
     }
@@ -138,7 +139,8 @@ class MediaRepository {
             imageUrl = movieData.imageUrl,
             type = type,
             year = movieData.year,
-            rating = movieData.rating
+            rating = movieData.rating,
+            isFavorite = kotlin.random.Random.nextBoolean()
         )
     }
 }

@@ -26,7 +26,8 @@ import net.arturxdroid.frametestapp.ui.components.MediaCard
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    onMediaClick: (MediaContent) -> Unit = {}
+    onMediaClick: (MediaContent) -> Unit = {},
+    onNavigateToCatalog: () -> Unit = {}
 ) {
     val repository = remember { MediaRepository() }
     val listTitles = remember { repository.getListTitles() }
@@ -48,7 +49,9 @@ fun HomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        HomeAppBar()
+        HomeAppBar(
+            onNavigateToCatalog = onNavigateToCatalog
+        )
         
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -79,7 +82,8 @@ fun HomeScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeAppBar(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onNavigateToCatalog: () -> Unit = {}
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -95,6 +99,17 @@ private fun HomeAppBar(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+                },
+                actions = {
+                    TextButton(
+                        onClick = onNavigateToCatalog
+                    ) {
+                        Text(
+                            text = "Каталог",
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface
