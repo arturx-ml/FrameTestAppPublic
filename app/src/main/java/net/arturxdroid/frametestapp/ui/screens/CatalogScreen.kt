@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Favorite
@@ -16,43 +17,35 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import net.arturxdroid.frametestapp.data.MediaContent
-import net.arturxdroid.frametestapp.data.MediaRepository
 import net.arturxdroid.frametestapp.data.MediaType
 import net.arturxdroid.frametestapp.ui.components.MediaCard
+import net.arturxdroid.frametestapp.ui.viewmodel.CatalogViewModel
+import net.arturxdroid.frametestapp.ui.viewmodel.ViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogScreen(
     onMediaClick: (MediaContent) -> Unit = {},
+    onBackClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val repository = remember { MediaRepository() }
-    var allContent by remember { mutableStateOf(repository.generateRandomContent(100)) }
+    val context = LocalContext.current
+    val viewModel: CatalogViewModel = viewModel(
+        factory = ViewModelFactory(context)
+    )
     
-    var selectedType by remember { mutableStateOf<MediaType?>(null) }
-    var selectedYear by remember { mutableStateOf<Int?>(null) }
-    var showFavoritesOnly by remember { mutableStateOf(false) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    
     var showTypeDropdown by remember { mutableStateOf(false) }
     var showYearDropdown by remember { mutableStateOf(false) }
-    
-    val availableYears = remember(allContent) {
-        allContent.map { it.year }.distinct().sorted().reversed()
-    }
-    
-    val filteredContent = remember(allContent, selectedType, selectedYear, showFavoritesOnly) {
-        allContent.filter { content ->
-            val typeMatch = selectedType?.let { content.type == it } ?: true
-            val yearMatch = selectedYear?.let { content.year == it } ?: true
-            val favoriteMatch = if (showFavoritesOnly) content.isFavorite else true
-            
-            typeMatch && yearMatch && favoriteMatch
-        }
-    }
     
     Column(
         modifier = modifier
@@ -67,12 +60,32 @@ fun CatalogScreen(
             Column(
                 modifier = Modifier.padding(20.dp)
             ) {
-                Text(
-                    text = "Каталог",
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                // Header with back button
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onBackClick,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Назад",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    
+                    Spacer(modifier = Modifier.width(8.dp))
+                    
+                    Text(
+                        text = "Каталог",
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
                 
                 Spacer(modifier = Modifier.height(16.dp))
                 
@@ -87,7 +100,7 @@ fun CatalogScreen(
                             label = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = selectedType?.displayName ?: "Тип контента",
+                                        text = uiState.selectedType?.displayName ?: "Тип контента",
                                         fontSize = 14.sp
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -98,11 +111,11 @@ fun CatalogScreen(
                                     )
                                 }
                             },
-                            selected = selectedType != null,
-                            trailingIcon = if (selectedType != null) {
+                            selected = uiState.selectedType != null,
+                            trailingIcon = if (uiState.selectedType != null) {
                                 {
                                     IconButton(
-                                        onClick = { selectedType = null },
+                                        onClick = { viewModel.setTypeFilter(null) },
                                         modifier = Modifier.size(20.dp)
                                     ) {
                                         Icon(
@@ -123,7 +136,7 @@ fun CatalogScreen(
                                 DropdownMenuItem(
                                     text = { Text(type.displayName) },
                                     onClick = {
-                                        selectedType = type
+                                        viewModel.setTypeFilter(type)
                                         showTypeDropdown = false
                                     }
                                 )
@@ -137,7 +150,7 @@ fun CatalogScreen(
                             label = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = selectedYear?.toString() ?: "Год выпуска",
+                                        text = uiState.selectedYear?.toString() ?: "Год выпуска",
                                         fontSize = 14.sp
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -148,11 +161,11 @@ fun CatalogScreen(
                                     )
                                 }
                             },
-                            selected = selectedYear != null,
-                            trailingIcon = if (selectedYear != null) {
+                            selected = uiState.selectedYear != null,
+                            trailingIcon = if (uiState.selectedYear != null) {
                                 {
                                     IconButton(
-                                        onClick = { selectedYear = null },
+                                        onClick = { viewModel.setYearFilter(null) },
                                         modifier = Modifier.size(20.dp)
                                     ) {
                                         Icon(
@@ -169,11 +182,11 @@ fun CatalogScreen(
                             expanded = showYearDropdown,
                             onDismissRequest = { showYearDropdown = false }
                         ) {
-                            availableYears.forEach { year ->
+                            uiState.availableYears.forEach { year ->
                                 DropdownMenuItem(
                                     text = { Text(year.toString()) },
                                     onClick = {
-                                        selectedYear = year
+                                        viewModel.setYearFilter(year)
                                         showYearDropdown = false
                                     }
                                 )
@@ -183,11 +196,11 @@ fun CatalogScreen(
                     
                     // Favorites Filter
                     FilterChip(
-                        onClick = { showFavoritesOnly = !showFavoritesOnly },
+                        onClick = { viewModel.setFavoritesFilter(!uiState.showFavoritesOnly) },
                         label = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = if (showFavoritesOnly) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    imageVector = if (uiState.showFavoritesOnly) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -198,7 +211,7 @@ fun CatalogScreen(
                                 )
                             }
                         },
-                        selected = showFavoritesOnly
+                        selected = uiState.showFavoritesOnly
                     )
                 }
                 
@@ -206,10 +219,10 @@ fun CatalogScreen(
                 
                 // Results count
                 Text(
-                    text = "Найдено: ${filteredContent.size} ${
+                    text = "Найдено: ${uiState.filteredContent.size} ${
                         when {
-                            filteredContent.size % 10 == 1 && filteredContent.size % 100 != 11 -> "элемент"
-                            filteredContent.size % 10 in 2..4 && filteredContent.size % 100 !in 12..14 -> "элемента"
+                            uiState.filteredContent.size % 10 == 1 && uiState.filteredContent.size % 100 != 11 -> "элемент"
+                            uiState.filteredContent.size % 10 in 2..4 && uiState.filteredContent.size % 100 !in 12..14 -> "элемента"
                             else -> "элементов"
                         }
                     }",
@@ -219,7 +232,7 @@ fun CatalogScreen(
             }
         }
         
-        if (filteredContent.isEmpty()) {
+        if (uiState.filteredContent.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -249,7 +262,7 @@ fun CatalogScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(filteredContent) { mediaContent ->
+                items(uiState.filteredContent) { mediaContent ->
                     MediaCard(
                         mediaContent = mediaContent,
                         onClick = { onMediaClick(mediaContent) }

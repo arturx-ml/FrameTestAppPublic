@@ -1,8 +1,12 @@
 package net.arturxdroid.frametestapp.data
 
+import android.content.Context
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlin.random.Random
 
-class MediaRepository {
+class MediaRepository(private val favoritesDataSource: FavoritesDataSource) {
     
     // Real movies with their corresponding poster URLs and descriptions
     private val movies = listOf(
@@ -100,7 +104,7 @@ class MediaRepository {
                 type = type,
                 year = movieData.year,
                 rating = movieData.rating,
-                isFavorite = kotlin.random.Random.nextBoolean()
+                isFavorite = false // Will be set by favorites flow
             )
         }
     }
@@ -140,7 +144,41 @@ class MediaRepository {
             type = type,
             year = movieData.year,
             rating = movieData.rating,
-            isFavorite = kotlin.random.Random.nextBoolean()
+            isFavorite = false // Will be set by favorites flow
         )
+    }
+    
+    // Favorites management
+    suspend fun toggleFavorite(mediaId: Int) {
+        favoritesDataSource.toggleFavorite(mediaId)
+    }
+    
+    suspend fun addFavorite(mediaId: Int) {
+        favoritesDataSource.addFavorite(mediaId)
+    }
+    
+    suspend fun removeFavorite(mediaId: Int) {
+        favoritesDataSource.removeFavorite(mediaId)
+    }
+    
+    // Get content with favorites status
+    fun getContentWithFavorites(count: Int): Flow<List<MediaContent>> {
+        return combine(
+            flow { emit(generateRandomContent(count)) },
+            favoritesDataSource.favoritesFlow
+        ) { content, favorites ->
+            content.map { mediaContent ->
+                mediaContent.copy(isFavorite = favorites.contains(mediaContent.id.toString()))
+            }
+        }
+    }
+    
+    fun getMediaByIdWithFavorites(id: Int): Flow<MediaContent?> {
+        return combine(
+            flow { emit(getMediaById(id)) },
+            favoritesDataSource.favoritesFlow
+        ) { mediaContent, favorites ->
+            mediaContent?.copy(isFavorite = favorites.contains(id.toString()))
+        }
     }
 }

@@ -22,20 +22,37 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaType
+import net.arturxdroid.frametestapp.ui.viewmodel.DetailViewModel
+import net.arturxdroid.frametestapp.ui.viewmodel.ViewModelFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(
-    mediaContent: MediaContent,
+    mediaId: Int,
     onBackClick: () -> Unit = {},
     onWatchClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var isFavorite by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val viewModel = remember { ViewModelFactory(context).createDetailViewModel(mediaId) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    
+    val mediaContent = uiState.mediaContent
+    
+    if (mediaContent == null) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
     
     Box(
         modifier = modifier.fillMaxSize()
@@ -225,13 +242,13 @@ fun DetailScreen(
                 
                 // Favorite button
                 OutlinedButton(
-                    onClick = { isFavorite = !isFavorite },
+                    onClick = { viewModel.toggleFavorite() },
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = Color.White,
-                        containerColor = if (isFavorite) 
+                        containerColor = if (mediaContent.isFavorite) 
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) 
                         else 
                             Color.Transparent
@@ -244,14 +261,14 @@ fun DetailScreen(
                     shape = RoundedCornerShape(28.dp)
                 ) {
                     Icon(
-                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        imageVector = if (mediaContent.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = null,
                         modifier = Modifier.size(24.dp),
-                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else Color.White
+                        tint = if (mediaContent.isFavorite) MaterialTheme.colorScheme.primary else Color.White
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (isFavorite) "В избранном" else "В избранное",
+                        text = if (mediaContent.isFavorite) "В избранном" else "В избранное",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -266,15 +283,7 @@ fun DetailScreen(
 fun DetailScreenPreview() {
     MaterialTheme {
         DetailScreen(
-            mediaContent = MediaContent(
-                id = 1,
-                title = "Звездные войны: Новая надежда",
-                description = "Эпическое космическое приключение о молодом фермере Люке Скайуокере, который присоединяется к восстанию против злой Галактической Империи и узнает о своем предназначении как джедая.",
-                imageUrl = "https://picsum.photos/300/450?random=1",
-                type = MediaType.Movie,
-                year = 1977,
-                rating = 4.5f
-            )
+            mediaId = 1,
         )
     }
 }

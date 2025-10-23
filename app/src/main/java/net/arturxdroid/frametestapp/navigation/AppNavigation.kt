@@ -2,10 +2,12 @@ package net.arturxdroid.frametestapp.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import net.arturxdroid.frametestapp.data.FavoritesDataSource
 import net.arturxdroid.frametestapp.data.MediaContent
 import net.arturxdroid.frametestapp.data.MediaRepository
 import net.arturxdroid.frametestapp.ui.screens.CatalogScreen
@@ -29,7 +31,9 @@ fun AppNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
-    val repository = MediaRepository()
+    val context = LocalContext.current
+    val favoritesDataSource = FavoritesDataSource(context)
+    val repository = MediaRepository(favoritesDataSource)
     
     NavHost(
         navController = navController,
@@ -51,22 +55,24 @@ fun AppNavigation(
             CatalogScreen(
                 onMediaClick = { mediaContent ->
                     navController.navigate(Screen.Detail.createRoute(mediaContent.id))
+                },
+                onBackClick = {
+                    navController.popBackStack()
                 }
             )
         }
         
         composable(Screen.Detail.route) { backStackEntry ->
             val mediaId = backStackEntry.arguments?.getString("mediaId")?.toIntOrNull()
-            val mediaContent = mediaId?.let { repository.getMediaById(it) }
             
-            if (mediaContent != null) {
+            if (mediaId != null) {
                 DetailScreen(
-                    mediaContent = mediaContent,
+                    mediaId = mediaId,
                     onBackClick = {
                         navController.popBackStack()
                     },
                     onWatchClick = {
-                        navController.navigate(Screen.Player.createRoute(mediaContent.id))
+                        navController.navigate(Screen.Player.createRoute(mediaId))
                     }
                 )
             }
