@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -76,7 +77,9 @@ fun HomeScreen(
                             expandedLists[index] = true
                         }
                     },
-                    onMediaClick = onMediaClick
+                    onMediaClick = onMediaClick,
+                    listIndex = index,
+                    modifier = Modifier.testTag("media_list_section_$index")
                 )
             }
         }
@@ -138,6 +141,7 @@ private fun MediaListSection(
     isExpanded: Boolean,
     onShowMore: () -> Unit,
     onMediaClick: (MediaContent) -> Unit,
+    listIndex: Int,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -168,12 +172,14 @@ private fun MediaListSection(
         
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.testTag("media_list_$listIndex")
         ) {
             items(mediaList) { mediaContent ->
                 MediaCard(
                     mediaContent = mediaContent,
-                    onClick = { onMediaClick(mediaContent) }
+                    onClick = { onMediaClick(mediaContent) },
+                    modifier = Modifier.testTag("media_card_${mediaContent.id}")
                 )
             }
 

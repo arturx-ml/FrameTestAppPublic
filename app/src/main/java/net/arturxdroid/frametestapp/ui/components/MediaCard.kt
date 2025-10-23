@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,14 +61,10 @@ fun MediaCard(
     Card(
         modifier = modifier
             .width(160.dp)
-            .height(240.dp)
+            .height(280.dp)
             .scale(scale)
-            .border(
-                width = if (isFocused) 3.dp else 0.dp,
-                color = borderColor,
-                shape = RoundedCornerShape(12.dp)
-            )
-            .focusable()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onClick() }
             .onFocusChanged { focusState ->
                 isFocused = focusState.isFocused
             },
