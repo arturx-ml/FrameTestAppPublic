@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.arturxdroid.frametestapp.data.FavoritesDataSource
+import net.arturxdroid.frametestapp.data.LocalDataSource
 import net.arturxdroid.frametestapp.data.MediaRepository
 import net.arturxdroid.frametestapp.ui.screens.HomeScreen
 import net.arturxdroid.frametestapp.ui.theme.FrameTestAppTheme
@@ -36,12 +37,13 @@ class HomeScreenScenarioTest : KoinTest {
             modules(
                 module {
                     single { FavoritesDataSource(context) }
-                    single { MediaRepository(get()) }
+                    single { LocalDataSource() }
+                    single { MediaRepository(get(), get()) }
                 }
             )
         }
         
-        repository = MediaRepository(FavoritesDataSource(context))
+        repository = MediaRepository(FavoritesDataSource(context), LocalDataSource())
     }
 
     @Test
