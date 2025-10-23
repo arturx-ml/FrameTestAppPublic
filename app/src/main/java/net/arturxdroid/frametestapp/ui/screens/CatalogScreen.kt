@@ -95,13 +95,13 @@ fun CatalogScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = uiState.selectedType?.displayName ?: "Тип контента",
-                                        fontSize = 14.sp
+                                        fontSize = 12.sp
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Icon(
                                         imageVector = Icons.Default.ArrowDropDown,
                                         contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(12.dp)
                                     )
                                 }
                             },
@@ -110,12 +110,12 @@ fun CatalogScreen(
                                 {
                                     IconButton(
                                         onClick = { viewModel.setTypeFilter(null) },
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(18.dp)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Clear,
                                             contentDescription = "Очистить",
-                                            modifier = Modifier.size(14.dp)
+                                            modifier = Modifier.size(12.dp)
                                         )
                                     }
                                 }
@@ -145,13 +145,13 @@ fun CatalogScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = uiState.selectedYear?.toString() ?: "Год выпуска",
-                                        fontSize = 14.sp
+                                        fontSize = 12.sp
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Icon(
                                         imageVector = Icons.Default.ArrowDropDown,
                                         contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(12.dp)
                                     )
                                 }
                             },
@@ -160,12 +160,12 @@ fun CatalogScreen(
                                 {
                                     IconButton(
                                         onClick = { viewModel.setYearFilter(null) },
-                                        modifier = Modifier.size(20.dp)
+                                        modifier = Modifier.size(18.dp)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.Clear,
                                             contentDescription = "Очистить",
-                                            modifier = Modifier.size(14.dp)
+                                            modifier = Modifier.size(12.dp)
                                         )
                                     }
                                 }
@@ -204,6 +204,7 @@ fun CatalogScreen(
                                     text = "Избранное",
                                     fontSize = 12.sp,
                                     overflow = TextOverflow.Ellipsis,
+                                    maxLines = 1
                                 )
                             }
                         },
